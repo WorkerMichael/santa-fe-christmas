@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Santa Fe Christmas</title>
-<meta name="claude:search" content="A small driving game made as a Christmas gift. Hold a button to drive a pink car from Texas to Santa Fe, from midnight through a pink sunrise into snow, opening a photo with a caption at each stop. It has soft chimes and a quiet driving hush, with a sound button. At the end you light paper bag lanterns on an adobe house to reveal a last photo and message.">
+<meta name="claude:search" content="A small driving game made as a Christmas gift. Hold a button to drive a pink car from Texas to Santa Fe, from midnight through a pink sunrise into snow, opening a photo with a caption at each stop. It has soft chimes and a quiet driving hush, with a sound button. At the end you light paper bag lanterns on an adobe house to reveal a last photo, then open a present with a letter inside.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Karla:wght@400;600;700&family=Yellowtail&display=swap">
 <style>
 :root{--pink:#fdb0c0;--rose:#8a2f4c;--gold:#ffc95c;--paper:#fff6f1;--ink:#3a1f33}
@@ -15,6 +15,9 @@ button:active,button.on{transform:translateY(4px);box-shadow:0 1px 0 #c9708a}:fo
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 #snd{position:fixed;top:78px;right:14px;z-index:1;width:48px;min-height:48px;height:48px;padding:0;display:grid;place-items:center;background:#fff2;color:#fff;box-shadow:none;border:1.5px solid #fff6}#snd svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#snd.off .w{display:none}#snd:not(.off) .x{display:none}
 #song{position:fixed;top:136px;right:14px;z-index:1;width:216px;padding:8px;border-radius:12px;background:var(--paper);color:var(--ink);text-align:center;font-size:15px;font-weight:700}#song.hid{opacity:.01;pointer-events:none;z-index:-1}#song iframe,#yt{display:block;width:200px;height:200px}#song button{min-height:44px;padding:6px 16px;font-size:15px;box-shadow:none;margin-top:6px}
+#gift{position:fixed;left:50%;bottom:18px;width:170px;height:170px;margin-left:-85px;padding:0;border-radius:16px;background:none;box-shadow:none;overflow:visible;animation:drop .8s cubic-bezier(.3,1.5,.5,1)}#gift:active{transform:scale(.96);box-shadow:none}#gift svg{width:100%;height:100%;overflow:visible;display:block}
+#lid{transform-box:fill-box;transform-origin:85% 100%;transition:transform .6s cubic-bezier(.3,1.4,.5,1);animation:wig 1.8s ease-in-out infinite}.open #lid{transform:translate(26px,-34px) rotate(28deg);animation:none}#shine{opacity:0;transition:opacity .5s}.open #shine{opacity:1}
+@keyframes drop{from{transform:translateY(-70vh)}}@keyframes wig{0%,70%,100%{transform:none}78%{transform:rotate(-4deg)}86%{transform:rotate(4deg)}94%{transform:rotate(-2deg)}}
 #c{position:fixed;inset:0;width:100%;height:100%;display:block}
 #trip{position:fixed;top:16px;left:50%;width:min(520px,calc(100% - 48px));transform:translateX(-50%);text-align:center;font-weight:700;text-shadow:0 1px 6px #0008}
 #bar{height:6px;border-radius:9px;background:#fff5;margin-bottom:8px}#bar i{display:block;height:100%;width:0;border-radius:9px;background:var(--pink)}
@@ -26,7 +29,8 @@ button:active,button.on{transform:translateY(4px);box-shadow:0 1px 0 #c9708a}:fo
 #post{width:min(440px,100%,calc(43.5vh + 28px));background:var(--paper);color:var(--ink);padding:14px 14px 20px;border-radius:6px;box-shadow:0 20px 50px #0009;transform:rotate(-1.2deg);animation:in .5s cubic-bezier(.2,1.3,.4,1)}
 @keyframes in{from{transform:translateY(60px) rotate(5deg);opacity:0}}
 #pic{display:block;width:100%;aspect-ratio:3/4;max-height:58vh;object-fit:cover;background:#f7a9ba}
-#note{margin:16px 6px 0;white-space:pre-line;font-size:21px;line-height:1.35;font-weight:600}#post button{margin:18px 6px 0}
+#note{margin:16px 6px 0;white-space:pre-line;font-size:21px;line-height:1.35;font-weight:600}#post button{margin:18px 6px 0}#post.letter #note{font-size:18px;line-height:1.5;font-weight:400;-webkit-user-select:text;user-select:text}
+@media(max-height:760px){#post{width:min(400px,100%)}#pic{aspect-ratio:auto;height:44vh;object-position:50% 35%}#note{font-size:18px;margin-top:12px}#post button{margin-top:12px}#post.letter #note{font-size:17px;line-height:1.42}}
 </style></head><body>
 <canvas id="c" role="img" aria-label="A pink car with a Christmas tree on its roof driving from Texas to Santa Fe"></canvas>
 <div id="trip" hidden><div id="bar"><i id="fill"></i></div><span id="next" aria-live="polite"></span></div>
@@ -34,6 +38,7 @@ button:active,button.on{transform:translateY(4px);box-shadow:0 1px 0 #c9708a}:fo
 <button id="snd" aria-label="Sound on or off" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.500 9.5z"/><path class="w" d="M15.500 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/><path class="x" d="M16 9.500l5 5M21 9.500l-5 5"/></svg></button>
 <div id="song" class="hid"><div id="yt"></div><button id="nosong">Skip the song</button></div>
 <div id="intro"><h1>One more road trip, Curry?</h1><p>Texas to Santa Fe, with a few stops. Merry late Christmas, mi amorcita.</p><button id="start">Get in</button></div>
+<button id="gift" aria-label="Open your present" hidden><svg viewBox="0 0 170 170"><path id="shine" d="M30 74L4-30H166L140 74z" fill="#ffe9a8" fill-opacity=".45"/><path d="M24 72H146V152a10 10 0 0 1-10 10H34a10 10 0 0 1-10-10z" fill="#fdb0c0"/><path d="M104 72H146V152a10 10 0 0 1-10 10H104z" fill="#ee93a9"/><path d="M74 72H96V162H74z" fill="#ffc95c"/><g id="lid"><path d="M85 44C62 6 26 14 34 32C39 44 66 46 85 46C104 46 131 44 136 32C144 14 108 6 85 44z" fill="#e8a93a"/><path d="M85 44C70 22 46 20 48 30C50 38 70 42 85 44C100 42 120 38 122 30C124 20 100 22 85 44z" fill="#b87a1c"/><rect x="14" y="44" width="142" height="32" rx="7" fill="#ffc3d0"/><path d="M106 44H149a7 7 0 0 1 7 7V69a7 7 0 0 1-7 7H106z" fill="#f7a5b8"/><rect x="72" y="44" width="26" height="32" fill="#ffd980"/><circle cx="85" cy="43" r="9" fill="#ffd980"/></g></svg></button>
 <div id="card" role="dialog" aria-modal="true" aria-labelledby="note" hidden><div id="post"><img id="pic" alt=""><p id="note"></p><button id="ok">Keep driving</button></div></div>
 <script>
 {
@@ -44,6 +49,7 @@ const STOPS=[
  {place:'Wipeout',photo:'ow.jpg',alt:'Michael lying in the snow after a fall',note:'ow😔'},
  {place:'Snack run',photo:'snacks.jpg',alt:'Two guys in a shopping cart while Curry adds something to it',note:'ur brother capping them chocolate graham crackers were good asf'},
  {place:'Santa Fe'}];
+const GIFT={note:'To my Indian princess:\n\nyou are everything I need this Christmas and I love the thought of going into the new year with you. Everything about you is perfect to me and you are the most gorgeous girl I’ve ever laid my eyes on. Your green eyes and your brown hair make me miss your warmth every time I think about it. I love you.\n\nFrom: ur loving bf who’s trying to be nicer 🥰'};
 const LETTER={photo:'sunset.jpg',alt:'Michael and Curry in the snow with the sunset behind them',note:'this is the second most beautiful sunset I’ve ever seen, you’re the first\n\nMerry Christmas, thank you for inviting me. I love you mi amor'};
 
 const $=i=>document.getElementById(i),cv=$('c'),g=cv.getContext('2d'),END=13000,AT=[.16,.46,.6,.78,1].map(a=>a*END),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -108,11 +114,14 @@ function draw(){const p=Z(x/END),q=pal(p),fin=sm(END-500,END,x),carX=vw*(.32-.1*
  car(carX,vh-122,p);
  sparks.forEach(o=>{g.globalAlpha=cl(o.l);C('#ffd98a',o.x,o.y,2.4)});g.globalAlpha=1;
  if(snow>0)for(let i=0;i<90;i++){const z=.5+rnd(i+20),k=calm?0:t;g.globalAlpha=snow*.85;C('#fff',((rnd(i)*vw+Math.sin(k+i)*12-cam*.25*z)%vw+vw)%vw,(rnd(i+40)*vh+k*46*z)%vh,1+z*1.5)}g.globalAlpha=1}
-const ui=()=>{$('trip').hidden=$('go').hidden=mode!='drive'&&mode!='light';if(mode=='drive'){$('go').textContent='Hold to drive';$('next').textContent='Next stop: '+STOPS[stop].place}if(mode=='light'){$('go').textContent='Light one';$('next').textContent=lit.length?lit.length+' of '+F.length+' lit':'The house is dark! Tap the paper lanterns to light them'}};
-function show(o,b){$('note').textContent=o.note;const e=$('pic');e.src=o.photo;e.alt=o.alt;$('ok').textContent=b;$('card').hidden=false;const n=$('post');n.style.animation='none';n.offsetWidth;n.style.animation='';$('ok').focus({preventScroll:true})}
+const ui=()=>{$('trip').hidden=$('go').hidden=mode!='drive'&&mode!='light';if(mode=='gift'){$('trip').hidden=false;$('next').textContent='One more thing... open your present'}if(mode=='drive'){$('go').textContent='Hold to drive';$('next').textContent='Next stop: '+STOPS[stop].place}if(mode=='light'){$('go').textContent='Light one';$('next').textContent=lit.length?lit.length+' of '+F.length+' lit':'The house is dark! Tap the paper lanterns to light them'}};
+function show(o,b){$('note').textContent=o.note;const e=$('pic');e.hidden=!o.photo;$('post').className=o.photo?'':'letter';if(o.photo){e.src=o.photo;e.alt=o.alt}$('ok').textContent=b;$('card').hidden=false;const n=$('post');n.style.animation='none';n.offsetWidth;n.style.animation='';$('ok').focus({preventScroll:true})}
 function arrive(){mode='card';hold=false;v=0;$('go').classList.remove('on');if(stop==4){mode='light';ui();return}draw();ui();show(STOPS[stop],'Keep driving');FX.card[stop]()}
-function light(i){if(i==null||lit.includes(i)||mode!='light')return;FX.lamp(lit.length);lit.push(i);const cam=x-vw*.22,f=F[i];if(!calm)for(let k=0;k<10;k++)sparks.push({x:cx-cam+f[0],y:gy+f[1]-14,a:(rnd(k+i)-.5)*70,b:-30-rnd(k*2+i)*70,l:1});ui();if(lit.length==F.length){mode='glow';FX.all();setTimeout(()=>{ui();mode='end';show(LETTER,'Look at the lights')},1800)}}
-$('ok').onclick=()=>{FX.tap();$('card').hidden=true;if(mode=='end'){mode='glow';return}stop++;mode='drive';ui()};
+function light(i){if(i==null||lit.includes(i)||mode!='light')return;FX.lamp(lit.length);lit.push(i);const cam=x-vw*.22,f=F[i];if(!calm)for(let k=0;k<10;k++)sparks.push({x:cx-cam+f[0],y:gy+f[1]-14,a:(rnd(k+i)-.5)*70,b:-30-rnd(k*2+i)*70,l:1});ui();if(lit.length==F.length){mode='glow';FX.all();setTimeout(()=>{ui();mode='end';show(LETTER,'One more thing...')},1800)}}
+$('ok').onclick=()=>{FX.tap();$('card').hidden=true;if(mode=='end'){mode='gift';$('gift').hidden=false;ui();setTimeout(()=>{slide(130,70,.16,.2);bell(622.25,.1,.06);bell(932.33,.22,.06)},450);return}if(mode=='note'){mode='glow';ui();return}stop++;mode='drive';ui()};
+$('gift').onclick=()=>{if(mode=='note'||mode=='opening')return;const first=mode=='gift';mode='opening';ui();$('gift').classList.add('open');$('gift').setAttribute('aria-label','Read the letter again');FX.all();
+ if(!calm)for(let k=0;k<26;k++)puffs.push({x:x-vw*.22+vw/2+(rnd(k+t)-.5)*190,y:vh-(150+rnd(k*2+t)*150)/s,r:5+rnd(k*3)*8,l:1+rnd(k*5)*1.6});
+ setTimeout(()=>{mode='note';show(GIFT,'Look at the lights')},first?1500:500)};
 $('start').onclick=()=>{audio();FX.door();want=true;song();setTimeout(nudge,3500);$('intro').hidden=true;mode='drive';ui()};
 const press=on=>{if(on&&mode=='light'){light(F.findIndex((_,i)=>!lit.includes(i)));return}hold=on&&mode=='drive';$('go').classList.toggle('on',hold)};
 $('go').addEventListener('pointerdown',e=>{e.preventDefault();press(true)});for(const e of['pointerup','pointercancel','blur'])addEventListener(e,()=>press(false));
@@ -158,7 +167,7 @@ for(const e of['pointerdown','click','keydown'])addEventListener(e,audio,true);
 addEventListener('visibilitychange',()=>{if(document.hidden){if(ac)ac.suspend();if(yt&&ytOk)yt.pauseVideo()}else{if(ac&&on)ac.resume();song()}});
 const hum=()=>{if(!ac)return;const k=mode=='drive'?cl(v/560):0,T=ac.currentTime;bed.gain.setTargetAtTime(k*(playing?.06:.09),T,.35);pad.gain.setTargetAtTime(playing?0:k*.045,T,.5)};
 [...STOPS,LETTER].forEach(o=>{if(o.photo)new Image().src=o.photo});
-const boot=d=>{if(d&&d.mode){x=d.x;stop=d.stop;lit=d.lit;mode=d.mode;$('intro').hidden=mode!='intro';if(mode=='card')arrive();else if(mode=='end'||mode=='glow'){mode='end';show(LETTER,'Look at the lights')}ui()}requestAnimationFrame(tick)};
+const boot=d=>{if(d&&d.mode){x=d.x;stop=d.stop;lit=d.lit;mode=d.mode;$('intro').hidden=mode!='intro';if(mode=='card')arrive();else if(['end','glow','gift','opening','note'].includes(mode)){mode='end';show(LETTER,'One more thing...')}ui()}requestAnimationFrame(tick)};
 const hot=window.claude&&window.claude.hot;if(hot&&hot.snapshot)hot.snapshot(()=>({x,stop,lit,mode}));if(hot&&hot.ready)hot.ready(boot);else boot(hot&&hot.data);
 }
 </script></body></html>
