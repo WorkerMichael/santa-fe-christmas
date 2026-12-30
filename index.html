@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Santa Fe Christmas</title>
-<meta name="claude:search" content="A small driving game made as a Christmas gift. Hold a button to drive a pink car from Texas to Santa Fe, from midnight through a pink sunrise into snow, opening a photo with a caption at each stop. It has soft chimes and a quiet driving hush, with a sound button. At the end you light paper bag lanterns on an adobe house to reveal a last photo, then open a present with a letter inside.">
+<meta name="claude:search" content="A small driving game made as a Christmas gift. Hold a button to drive a pink car with two bobblehead photo cutouts on its roof from Texas to Santa Fe, from midnight through a pink sunrise into snow, opening a photo with a caption at each stop. It has soft chimes and a quiet driving hush, with a sound button. At the end you light paper bag lanterns on an adobe house to reveal a last photo, then open a present with a letter inside.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Karla:wght@400;600;700&family=Yellowtail&display=swap">
 <style>
 :root{--pink:#fdb0c0;--rose:#8a2f4c;--gold:#ffc95c;--paper:#fff6f1;--ink:#3a1f33}
@@ -32,7 +32,7 @@ button:active,button.on{transform:translateY(4px);box-shadow:0 1px 0 #c9708a}:fo
 #note{margin:16px 6px 0;white-space:pre-line;font-size:21px;line-height:1.35;font-weight:600}#post button{margin:18px 6px 0}#post.letter #note{font-size:18px;line-height:1.5;font-weight:400;-webkit-user-select:text;user-select:text}
 @media(max-height:760px){#post{width:min(400px,100%)}#pic{aspect-ratio:auto;height:44vh;object-position:50% 35%}#note{font-size:18px;margin-top:12px}#post button{margin-top:12px}#post.letter #note{font-size:17px;line-height:1.42}}
 </style></head><body>
-<canvas id="c" role="img" aria-label="A pink car with a Christmas tree on its roof driving from Texas to Santa Fe"></canvas>
+<canvas id="c" role="img" aria-label="A pink car with two photo cutout heads popping out of its roof driving from Texas to Santa Fe"></canvas>
 <div id="trip" hidden><div id="bar"><i id="fill"></i></div><span id="next" aria-live="polite"></span></div>
 <button id="go" hidden>Hold to drive</button>
 <button id="snd" aria-label="Sound on or off" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.500 9.5z"/><path class="w" d="M15.500 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/><path class="x" d="M16 9.500l5 5M21 9.500l-5 5"/></svg></button>
@@ -54,7 +54,7 @@ const LETTER={photo:'sunset.jpg',alt:'Michael and Curry in the snow with the sun
 
 const $=i=>document.getElementById(i),cv=$('c'),g=cv.getContext('2d'),END=13000,AT=[.16,.46,.6,.78,1].map(a=>a*END),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 let W,H,s,vw,vh,gy,x=0,v=0,hold=false,mode='intro',stop=0,t=0,last=0,lit=[],puffs=[],sparks=[];
-const size=()=>{const d=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*d;cv.height=H*d;s=Math.min(H/700,W/420);vw=W/s;vh=H/s;gy=vh-250;g.setTransform(d*s,0,0,d*s,0,0)};
+const size=()=>{const d=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*d;cv.height=H*d;s=Math.min(H/700,W/420);vw=W/s;vh=H/s;gy=vh-290;g.setTransform(d*s,0,0,d*s,0,0)};
 addEventListener('resize',size);size();
 const rnd=n=>{const q=Math.sin(n*127.1+11.7)*43758.5453;return q-Math.floor(q)},cl=(a,b=0,c=1)=>Math.max(b,Math.min(c,a)),sm=(a,b,q)=>{q=cl((q-a)/(b-a));return q*q*(3-2*q)};
 const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),mix=(a,b,k)=>{a=hex(a);b=hex(b);return'#'+a.map((n,i)=>Math.round(n+(b[i]-n)*k).toString(16).padStart(2,'0')).join('')};
@@ -82,25 +82,30 @@ const house=a=>{const n=lit.length/F.length,w=mix('#8f5560','#d98a66',n),d=mix('
  RR('#5b3340',a-25,gy-88,56,92,[26,26,0,0]);RR('#2c8c96',a-20,gy-83,46,87,[22,22,0,0]);C('#2f6b4f',a+3,gy-54,13);C('#2c8c96',a+3,gy-54,6);C('#e0405f',a+3,gy-42,4);
  [-26,26].forEach(z=>{g.strokeStyle='#c23b45';g.lineWidth=5;g.beginPath();g.moveTo(a+3+z*1.5,gy-116);g.lineTo(a+3+z*1.5,gy-82);g.stroke()});
  F.forEach((f,i)=>bag(a+f[0],gy+f[1]+(f[1]?-2:16),lit.includes(i)))};
+const HEAD=['curry-head.png','michael-head.png'].map(u=>{const i=new Image;i.src=u;return i});
+// the two cutout heads bobble on the roof, turning about the neck
+const head=(i,a,y,h)=>{const m=HEAD[i];if(!m.naturalWidth)return;const w=h*m.naturalWidth/m.naturalHeight,k=calm?0:.035+.075*Math.min(1,v/400);g.save();g.translate(a,y);g.rotate(k*Math.sin(t*(3+v/110)+i*1.9));g.drawImage(m,-w/2,-h,w,h);g.restore()};
+const body=(a,shirt,skin,arm)=>{g.fillStyle=skin;g.fillRect(a-3.5,-66,7,12);g.fillStyle=shirt;g.beginPath();g.moveTo(a-11,-43);g.quadraticCurveTo(a-11,-56,a-3,-57);g.lineTo(a+3,-57);g.quadraticCurveTo(a+10,-56,a+10,-43);g.fill();if(arm){g.strokeStyle=shirt;g.lineWidth=5;g.lineCap='round';g.beginPath();g.moveTo(a+5,-52);g.lineTo(a+13,-48);g.stroke();C(skin,a+15,-48,2.6);g.strokeStyle='#1d1430';g.lineWidth=2.5;g.beginPath();g.moveTo(a+14,-53);g.lineTo(a+19,-43);g.stroke()}g.lineCap='butt'};
 const car=(a,y,p)=>{const b=calm?0:Math.sin(t*16)*Math.min(1,v/300)*1.2;g.save();g.translate(a,y+b);
  const dk=Math.max(1-sm(.5,.62,p),sm(.92,1,p));if(dk>0){const q=g.createLinearGradient(66,0,300,0);q.addColorStop(0,'#ffe9a8');q.addColorStop(1,'#ffe9a800');g.globalAlpha=dk*.5;P(q,[66,-28],[300,-60],[300,8],[66,-18]);g.globalAlpha=1}
  g.globalAlpha=.3;g.fillStyle='#0b0824';g.beginPath();g.ellipse(0,3,76,6,0,0,7);g.fill();g.globalAlpha=1;
  // tree on roof
- g.save();g.translate(-44,-72);g.rotate(Math.PI/2);R('#6b4436',-3,-2,6,12);for(let i=0;i<3;i++)P(i%2?'#357a5c':'#2f6b52',[-14+i*2,-i*24],[14-i*2,-i*24],[0,-36-i*24]);g.restore();[[-30,-76,'#ffc95c'],[-12,-68,'#ff7f9d'],[6,-75,'#fff'],[22,-70,'#ffc95c']].forEach(z=>C(z[2],z[0],z[1],2.6));
+ g.save();g.translate(-60,-46);g.rotate(-.75);R('#6b4436',-3,-2,6,12);for(let i=0;i<3;i++)P(i%2?'#357a5c':'#2f6b52',[-14+i*2,-i*24],[14-i*2,-i*24],[0,-36-i*24]);[[-6,-20,'#ffc95c'],[5,-34,'#ff7f9d'],[-4,-50,'#fff'],[4,-66,'#ffc95c'],[0,-84,'#ffc95c']].forEach(z=>C(z[2],z[0],z[1],z[1]<-80?4:2.6));g.restore();
  g.fillStyle='#ffb9c8';g.beginPath();g.moveTo(-70,-12);g.lineTo(-70,-36);g.quadraticCurveTo(-66,-44,-54,-45);g.quadraticCurveTo(-46,-64,-30,-65);g.lineTo(12,-65);g.quadraticCurveTo(26,-63,38,-44);g.quadraticCurveTo(66,-42,70,-30);g.lineTo(70,-12);g.quadraticCurveTo(70,-8,64,-8);g.lineTo(-64,-8);g.quadraticCurveTo(-70,-8,-70,-12);g.fill();
  P('#e58aa1',[-70,-20],[70,-20],[70,-11],[64,-8],[-64,-8],[-70,-11]);
  P('#4a3c72',[-46,-44],[-36,-59],[-10,-60],[-10,-44]);P('#4a3c72',[-5,-44],[-5,-60],[11,-60],[28,-44]);
- C('#2b1a26',-20,-51,7);C('#d9a07c',-18,-49,5);C('#2b1a26',6,-51,7);C('#c98d68',8,-49,5);P('#e0405f',[-26,-54],[-12,-54],[-22,-62]);C('#fff',-22,-61,2);
+ g.save();g.beginPath();g.moveTo(-46,-44);g.lineTo(-36,-59);g.lineTo(-10,-60);g.lineTo(-10,-44);g.closePath();g.moveTo(-5,-44);g.lineTo(-5,-60);g.lineTo(11,-60);g.lineTo(28,-44);g.closePath();g.clip();body(-24,'#5a382f','#c98d68',0);body(5,'#f4f1ee','#d9a07c',1);g.restore();
+ RR('#c9708a',-44,-68,66,5,2.5);
  g.strokeStyle='#d77b93';g.lineWidth=1.5;g.beginPath();g.moveTo(-7,-44);g.lineTo(-7,-12);g.stroke();R('#c9708a',-1,-36,9,2.5);R('#c9708a',-40,-36,9,2.5);
  C('#fff3c4',66,-30,5);RR('#e0405f',-71,-36,5,10,2);C('#3b8a62',70,-20,7);C('#ffb9c8',70,-20,3);
- [-42,42].forEach(w=>{C('#231b3f',w,-7,13);C('#e9e2f5',w,-7,6.5);g.strokeStyle='#8b80ad';g.lineWidth=2;g.beginPath();g.moveTo(w-6*Math.cos(x/13),-7-6*Math.sin(x/13));g.lineTo(w+6*Math.cos(x/13),-7+6*Math.sin(x/13));g.stroke()});g.restore()};
+ [-42,42].forEach(w=>{C('#231b3f',w,-7,13);C('#e9e2f5',w,-7,6.5);g.strokeStyle='#8b80ad';g.lineWidth=2;g.beginPath();g.moveTo(w-6*Math.cos(x/13),-7-6*Math.sin(x/13));g.lineTo(w+6*Math.cos(x/13),-7+6*Math.sin(x/13));g.stroke()});head(0,-33,-63,72);head(1,24,-63,76);g.restore()};
 const heart=(a,y,r,c)=>{g.fillStyle=c;g.beginPath();g.moveTo(a,y+r);g.bezierCurveTo(a-r*2,y-r*.4,a-r*.8,y-r*1.5,a,y-r*.5);g.bezierCurveTo(a+r*.8,y-r*1.5,a+r*2,y-r*.4,a,y+r);g.fill()};
 const each=(cam,gap,sd,f)=>{for(let i=Math.floor((cam-300)/gap);i<(cam+vw+300)/gap;i++){const w=i*gap+rnd(i+sd)*gap*.6;f(w-cam,w<0?-.05:Z(w/END),rnd(i*3+sd),i)}};
 let cx=.5;
 function draw(){const p=Z(x/END),q=pal(p),fin=sm(END-500,END,x),carX=vw*(.32-.1*fin),cam=x-carX;cx=END+vw*.5-vw*.22;
  const sky=g.createLinearGradient(0,0,0,gy);sky.addColorStop(0,q[0]);sky.addColorStop(1,q[1]);R(sky,0,0,vw,gy+2);
  const night=Math.max(1-sm(.42,.6,p),sm(.9,1,p));for(let i=0;i<110&&night>0;i++){g.globalAlpha=night*(.35+.65*rnd(i+9))*(calm?1:.75+.25*Math.sin(t*2+i));C('#fff',((rnd(i)*vw*1.1-cam*.006)%vw+vw)%vw,rnd(i+50)*gy*.75,.7+rnd(i+80)*1.3)}g.globalAlpha=1;
- const mo=1-sm(.3,.5,p);if(mo>0){const a=vw*.8,y=gy*.62+(1-mo)*300;glow(a,y,120,'#fff1d6',.35*mo);C('#fff1d6',a,y,30);C(mix(q[0],q[1],.5),a+13,y-7,26)}
+ const mo=1-sm(.3,.5,p);if(mo>0){const a=vw*.8,y=gy*(vw<600?.8:.62)+(1-mo)*300;glow(a,y,120,'#fff1d6',.35*mo);C('#fff1d6',a,y,30);C(mix(q[0],q[1],.5),a+13,y-7,26)}
  const su=sm(.46,.62,p);if(su>0&&p<.97){const a=vw*.74,y=gy+60-su*230*(1-sm(.84,.97,p));glow(a,y,220,'#fff0c9',.8);C('#fff4d6',a,y,34)}
  land(cam,.08,gy+4,95,q[2],1,1);land(cam,.22,gy+4,50,q[3],4,0);
  each(cam*.45,230,3,(a,_,r,i)=>{const w=Z((a+cam*.45)/.45/END);if(w<.46)turbine(a,gy+4,90+r*50,i)});
